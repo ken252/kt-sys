@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import Dish from '../models/Dish.js';
 import Order from '../models/Order.js';
+import CampusSection from '../models/CampusSection.js';
 
 const transitions = {
   Pending: ['Preparing', 'Rejected'],
@@ -10,9 +11,16 @@ const transitions = {
   Rejected: []
 };
 
-function serializeOrder(order) {
+function serializeOrder(order, vendorStallId = null) {
+  const serialized = order.toObject();
+  if (vendorStallId) {
+    serialized.items = serialized.items.filter((item) => item.stall.toString() === vendorStallId);
+    serialized.subtotal = serialized.items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    serialized.deliveryFee = 0;
+    serialized.total = serialized.subtotal;
+  }
   return {
-    ...order.toObject(),
+    ...serialized,
     fulfillmentLabel:
       order.fulfillment === 'delivery'
         ? `Room Delivery (${order.location})`
@@ -31,19 +39,17 @@ export async function listOrders(req, res) {
     filter['items.stall'] = req.user.stall._id;
   }
   const orders = await Order.find(filter).sort({ createdAt: -1 });
-  res.json({ orders: orders.map(serializeOrder) });
+  const vendorStallId = req.user.role === 'vendor' ? req.user.stall?._id.toString() : null;
+  res.json({ orders: orders.map((order) => serializeOrder(order, vendorStallId)) });
 }
 
 export async function createOrder(req, res) {
-  const { items, fulfillment, location, paymentMethod } = req.body;
+  const { items, fulfillment, sectionId, paymentMethod } = req.body;
   if (!Array.isArray(items) || items.length === 0) {
     return res.status(400).json({ message: 'Add at least one menu item to your order.' });
   }
   if (!['pickup', 'delivery'].includes(fulfillment)) {
     return res.status(400).json({ message: 'Choose a valid fulfillment method.' });
-  }
-  if (fulfillment === 'delivery' && !location?.trim()) {
-    return res.status(400).json({ message: 'Building and room are required for delivery.' });
   }
   if (!['Cash on Handover', 'Campus E-Wallet / GCash'].includes(paymentMethod)) {
     return res.status(400).json({ message: 'Choose a valid payment method.' });
@@ -62,6 +68,16 @@ export async function createOrder(req, res) {
   if (dishes.length !== normalized.size || dishes.some((dish) => !dish.stall)) {
     return res.status(400).json({ message: 'One or more selected items are unavailable.' });
   }
+  if (new Set(dishes.map((dish) => dish.stall._id.toString())).size > 1) {
+    return res.status(400).json({ message: 'Place separate orders for items from different stalls.' });
+  }
+  let campusSection = null;
+  if (fulfillment === 'delivery') {
+    campusSection = await CampusSection.findOne({ _id: sectionId, active: true });
+    if (!campusSection) {
+      return res.status(400).json({ message: 'Choose an available building and room for delivery.' });
+    }
+  }
 
   const orderItems = dishes.map((dish) => ({
     dish: dish._id,
@@ -78,7 +94,8 @@ export async function createOrder(req, res) {
     customerName: req.user.name,
     items: orderItems,
     fulfillment,
-    location: fulfillment === 'delivery' ? location.trim() : '',
+    location: campusSection ? `${campusSection.building}, Room ${campusSection.room}` : '',
+    campusSection: campusSection?._id || null,
     paymentMethod,
     subtotal,
     deliveryFee,
@@ -102,6 +119,9 @@ export async function updateOrderStatus(req, res) {
     );
     if (!hasVendorItem) {
       return res.status(403).json({ message: 'This order does not include your stall.' });
+    }
+    if (order.items.some((item) => item.stall.toString() !== req.user.stall._id.toString())) {
+      return res.status(409).json({ message: 'This legacy order contains multiple stalls and cannot be changed by one vendor.' });
     }
   }
   if (!transitions[order.status].includes(status)) {

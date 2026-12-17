@@ -1,5 +1,5 @@
 export function notFound(req, res) {
-  res.status(404).json({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+  res.status(404).json({ message: 'Route not found.' });
 }
 
 export function errorHandler(error, req, res, next) {
@@ -9,6 +9,9 @@ export function errorHandler(error, req, res, next) {
   }
   if (error.name === 'ValidationError' || error.name === 'CastError') {
     return res.status(400).json({ message: error.message });
+  }
+  if (error.status === 403) {
+    return res.status(403).json({ message: error.message });
   }
   if (error.code === 11000) {
     return res.status(400).json({ message: 'A record with that value already exists.' });

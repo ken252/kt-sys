@@ -819,14 +819,68 @@ tr:last-child td {
   margin-bottom: 4px;
 }
 
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 18px;
+  border-radius: 9px;
+  background: #f1f5f9;
+}
+
+.auth-tabs button {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-tabs button.active {
+  background: #ffffff;
+  color: var(--navy);
+  box-shadow: var(--shadow);
+}
+
 .login-card form > .btn {
   margin-top: 18px;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+}
+
+.google-login {
+  display: flex;
+  justify-content: center;
 }
 
 .demo-hint {
   margin-top: 14px;
   color: var(--muted);
   font-size: 12px;
+}
+
+.form-success {
+  margin-top: 10px;
+  color: var(--ok-ink);
+  font-size: 13px;
 }
 
 .form-error {
@@ -887,6 +941,40 @@ tr:last-child td {
   font-size: 15px;
 }
 
+.vendor-location {
+  margin-bottom: 22px;
+}
+
+.location-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.location-fields .field {
+  margin-top: 0;
+}
+
+.location-save {
+  margin-bottom: 1px;
+}
+
+.section-form {
+  grid-template-columns: 1fr 1fr auto;
+  margin: 14px 0;
+}
+
+.role-select {
+  min-width: 115px;
+}
+
+.table-subtext {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+}
+
 @media (max-width: 880px) {
   .grid-customer,
   .grid-admin {
@@ -915,5 +1003,9 @@ tr:last-child td {
   .bar-rail {
     grid-column: 1 / -1;
     grid-row: 2;
+  }
+  .location-fields,
+  .section-form {
+    grid-template-columns: 1fr;
   }
 }

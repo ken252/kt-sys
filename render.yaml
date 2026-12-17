@@ -14,4 +14,8 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_ORIGIN
-        value: http://localhost:5173
+        value: https://quickkanteen.vercel.app
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: ADMIN_BOOTSTRAP_KEY
+        sync: false

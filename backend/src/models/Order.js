@@ -19,6 +19,7 @@ const orderSchema = new mongoose.Schema(
     items: { type: [orderItemSchema], validate: [(items) => items.length > 0, 'Order must contain items'] },
     fulfillment: { type: String, enum: ['pickup', 'delivery'], required: true },
     location: { type: String, trim: true, maxlength: 160, default: '' },
+    campusSection: { type: mongoose.Schema.Types.ObjectId, ref: 'CampusSection', default: null },
     paymentMethod: { type: String, enum: ['Cash on Handover', 'Campus E-Wallet / GCash'], required: true },
     subtotal: { type: Number, required: true, min: 0 },
     deliveryFee: { type: Number, required: true, min: 0 },

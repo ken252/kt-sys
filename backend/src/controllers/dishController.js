@@ -9,7 +9,7 @@ export async function listDishes(req, res) {
   } else if (req.user.role === 'vendor') {
     filter.stall = req.user.stall?._id || null;
   }
-  const dishes = await Dish.find(filter).populate('stall', 'name approved').sort({ createdAt: -1 });
+  const dishes = await Dish.find(filter).populate('stall', 'name approved building room').sort({ createdAt: -1 });
   res.json({ dishes });
 }
 
@@ -28,12 +28,12 @@ export async function createDish(req, res) {
     icon: icon || '🍱',
     stall: req.user.stall._id
   });
-  await dish.populate('stall', 'name approved');
+  await dish.populate('stall', 'name approved building room');
   res.status(201).json({ dish });
 }
 
 export async function updateDishAvailability(req, res) {
-  const dish = await Dish.findById(req.params.id).populate('stall', 'name approved');
+  const dish = await Dish.findById(req.params.id).populate('stall', 'name approved building room');
   if (!dish) {
     return res.status(404).json({ message: 'Menu item not found.' });
   }

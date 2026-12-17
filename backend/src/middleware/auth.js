@@ -13,6 +13,9 @@ export async function requireAuth(req, res, next) {
     if (!user) {
       return res.status(401).json({ message: 'Session is no longer valid.' });
     }
+    if (user.approvalStatus !== 'approved') {
+      return res.status(403).json({ message: 'This account is not approved to access the system.' });
+    }
     req.user = user;
     next();
   } catch (error) {

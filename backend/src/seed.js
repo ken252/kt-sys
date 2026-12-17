@@ -23,6 +23,9 @@ const dishesData = [
 ];
 
 try {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('Refusing to seed demo users and data in production.');
+  }
   await connectDatabase();
   const stalls = new Map();
   for (const data of stallsData) {
